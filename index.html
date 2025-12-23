@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhraseURL - Convert URLs to Memorable Phrases</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --radius: 12px;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #6c757d;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card-title i {
+            font-size: 1.8rem;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        button {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: var(--radius);
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+        
+        .result.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .example {
+            background-color: #e7f5ff;
+            border-left: 4px solid var(--success);
+            padding: 15px;
+            border-radius: var(--radius);
+            margin-top: 20px;
+        }
+        
+        .example-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .copy-btn {
+            background: var(--accent);
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: white;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .card {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PhraseURL</h1>
+            <p class="subtitle">Convert URLs into memorable phrases for your marketing campaigns. No more complicated URLs to remember!</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="encode">Encode URL to Phrase</div>
+            <div class="tab" data-tab="decode">Decode Phrase to URL</div>
+        </div>
+        
+        <div class="tab-content active" id="encode">
+            <div class="card">
+                <h2 class="card-title">
+                    <span>🔗</span> Convert URL to Memorable Phrase
+                </h2>
+                
+                <div class="input-group">
+                    <label for="url-input">Enter your URL:</label>
+                    <input type="text" id="url-input" placeholder="https://deepseek.com">
+                </div>
+                
+                <div class="input-group">
+                    <label for="phrase-input">Or generate a custom phrase (optional):</label>
+                    <input type="text" id="phrase-input" placeholder="into the unknown">
+                </div>
+                
+                <button id="encode-btn">
+                    <span>✨</span> Generate Phrase
+                </button>
+                
+                <div class="result" id="encode-result">
+                    <p>Your memorable phrase:</p>
+                    <h3 id="generated-phrase"></h3>
+                    <p class="example">
+                        <span class="example-title">How to use:</span>
+                        Share this phrase with your audience. They can enter it in the decoder to visit your website.
+                    </p>
+                    <div class="actions">
+                        <button class="copy-btn" id="copy-phrase">
+                            <span>📋</span> Copy Phrase
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="decode">
+            <div class="card">
+                <h2 class="card-title">
+                    <span>🔍</span> Convert Phrase to URL
+                </h2>
+                
+                <div class="input-group">
+                    <label for="phrase-to-decode">Enter the memorable phrase:</label>
+                    <input type="text" id="phrase-to-decode" placeholder="into the unknown">
+                </div>
+                
+                <button id="decode-btn">
+                    <span>🔓</span> Decode Phrase
+                </button>
+                
+                <div class="result" id="decode-result">
+                    <p>The decoded URL is:</p>
+                    <h3 id="decoded-url"></h3>
+                    <div class="actions">
+                        <button class="copy-btn" id="copy-url">
+                            <span>📋</span> Copy URL
+                        </button>
+                        <a id="visit-link" target="_blank">
+                            <button>
+                                <span>🌐</span> Visit Website
+                            </button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2 class="card-title">
+                <span>💡</span> How It Works
+            </h2>
+            <p>PhraseURL transforms long, complicated URLs into easy-to-remember phrases that you can use in your marketing materials.</p>
+            
+            <div class="example">
+                <span class="example-title">Example:</span>
+                <p><strong>URL:</strong> https://deepseek.com</p>
+                <p><strong>Phrase:</strong> into the unknown</p>
+                <p>Your audience simply needs to remember "into the unknown" and enter it in our decoder to visit your website.</p>
+            </div>
+            
+            <h3 style="margin-top: 20px;">Benefits for Marketing:</h3>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+                <li>Create memorable campaign slogans that double as URLs</li>
+                <li>Eliminate the need for QR codes in print materials</li>
+                <li>Make verbal sharing of URLs much easier</li>
+                <li>Track engagement with custom phrases</li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>PhraseURL &copy; 2023 | Transform your URLs into memorable phrases</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tab functionality
+        const tabs = document.querySelectorAll('.tab');
+        const tabContents = document.querySelectorAll('.tab-content');
+        
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Show active content
+                tabContents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === tabId) {
+                        content.classList.add('active');
+                    }
+                });
+            });
+        });
+        
+        // Encoding functionality
+        const encodeBtn = document.getElementById('encode-btn');
+        const decodeBtn = document.getElementById('decode-btn');
+        const encodeResult = document.getElementById('encode-result');
+        const decodeResult = document.getElementById('decode-result');
+        const copyPhraseBtn = document.getElementById('copy-phrase');
+        const copyUrlBtn = document.getElementById('copy-url');
+        const visitLink = document.getElementById('visit-link');
+        
+        // Sample database of URL to phrase mappings
+        const urlDatabase = {
+            'https://deepseek.com': 'into the unknown',
+            'https://example.com': 'discover something new',
+            'https://google.com': 'search the world',
+            'https://amazon.com': 'buy anything online',
+            'https://netflix.com': 'watch unlimited movies'
+        };
+        
+        // Reverse lookup for decoding
+        const phraseDatabase = {};
+        for (const [url, phrase] of Object.entries(urlDatabase)) {
+            phraseDatabase[phrase.toLowerCase()] = url;
+        }
+        
+        encodeBtn.addEventListener('click', () => {
+            const urlInput = document.getElementById('url-input').value.trim();
+            const customPhrase = document.getElementById('phrase-input').value.trim();
+            
+            if (!urlInput) {
+                alert('Please enter a URL to encode.');
+                return;
+            }
+            
+            // Normalize URL
+            let normalizedUrl = urlInput.toLowerCase();
+            if (!normalizedUrl.startsWith('http')) {
+                normalizedUrl = 'https://' + normalizedUrl;
+            }
+            
+            // Check if we already have a phrase for this URL
+            let phrase = urlDatabase[normalizedUrl];
+            
+            // If custom phrase provided, use it (and add to database)
+            if (customPhrase) {
+                phrase = customPhrase;
+                urlDatabase[normalizedUrl] = phrase;
+                phraseDatabase[phrase.toLowerCase()] = normalizedUrl;
+            } 
+            // If no existing phrase and no custom phrase, generate one
+            else if (!phrase) {
+                phrase = generatePhrase();
+                urlDatabase[normalizedUrl] = phrase;
+                phraseDatabase[phrase.toLowerCase()] = normalizedUrl;
+            }
+            
+            // Display result
+            document.getElementById('generated-phrase').textContent = phrase;
+            encodeResult.classList.add('show');
+        });
+        
+        decodeBtn.addEventListener('click', () => {
+            const phraseInput = document.getElementById('phrase-to-decode').value.trim().toLowerCase();
+            
+            if (!phraseInput) {
+                alert('Please enter a phrase to decode.');
+                return;
+            }
+            
+            // Look up URL in database
+            const url = phraseDatabase[phraseInput];
+            
+            if (url) {
+                document.getElementById('decoded-url').textContent = url;
+                visitLink.href = url;
+                decodeResult.classList.add('show');
+            } else {
+                alert('Phrase not found in our database. Please check the phrase and try again.');
+            }
+        });
+        
+        // Copy functionality
+        copyPhraseBtn.addEventListener('click', () => {
+            const phrase = document.getElementById('generated-phrase').textContent;
+            navigator.clipboard.writeText(phrase).then(() => {
+                alert('Phrase copied to clipboard!');
+            });
+        });
+        
+        copyUrlBtn.addEventListener('click', () => {
+            const url = document.getElementById('decoded-url').textContent;
+            navigator.clipboard.writeText(url).then(() => {
+                alert('URL copied to clipboard!');
+            });
+        });
+        
+        // Generate a random phrase
+        function generatePhrase() {
+            const adjectives = ['mysterious', 'brilliant', 'endless', 'vibrant', 'limitless', 'curious', 'bold', 'daring'];
+            const nouns = ['journey', 'discovery', 'adventure', 'exploration', 'odyssey', 'quest', 'voyage', 'expedition'];
+            const verbs = ['embrace', 'discover', 'explore', 'unveil', 'transform', 'create', 'imagine', 'innovate'];
+            
+            const randomAdjective = adjectives[Math.floor(Math.random() * adjectives.length)];
+            const randomNoun = nouns[Math.floor(Math.random() * nouns.length)];
+            const randomVerb = verbs[Math.floor(Math.random() * verbs.length)];
+            
+            // Randomly select a pattern
+            const patterns = [
+                `${randomAdjective} ${randomNoun}`,
+                `${randomVerb} the ${randomNoun}`,
+                `${randomAdjective} ${randomVerb}`,
+                `the ${randomAdjective} ${randomNoun}`
+            ];
+            
+            return patterns[Math.floor(Math.random() * patterns.length)];
+        }
+        
+        // Pre-populate with example
+        document.getElementById('url-input').value = 'https://deepseek.com';
+        document.getElementById('phrase-input').value = 'into the unknown';
+        document.getElementById('phrase-to-decode').value = 'into the unknown';
+    </script>
+</body>
+</html>
